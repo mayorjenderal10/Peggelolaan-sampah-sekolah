@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>APEL-SAMPAH Pro v14</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        .tab { display: none; }
+        .active { display: block; }
+        body { 
+            background-image: url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR5Sq37Z-Rlv6TuSLn48xjH7WvMWZStG0OTkg&s');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+        .bg-overlay { background: rgba(255, 255, 255, 0.7); min-height: 100vh; }
+        .gradient-bg { background: linear-gradient(135deg, #059669 0%, #047857 100%); }
+    </style>
+</head>
+<body class="text-slate-800 pb-20">
+    <div class="bg-overlay">
+        <nav class="gradient-bg text-white shadow-2xl p-6 mb-8 rounded-b-[2rem]">
+            <div class="flex items-center gap-4 mb-4">
+                <img src="https://images.glints.com/unsafe/glints-dashboard.oss-ap-southeast-1.aliyuncs.com/company-logo/f7d8bea51e2a3837a0a8ec8fe10c4b41.png" alt="Logo Sekolah" class="w-12 h-12 rounded-full bg-white p-1 object-contain">
+                <div>
+                    <h1 class="text-3xl font-black tracking-tight">APEL-SAMPAH</h1>
+                    <p class="opacity-90 font-medium">Sistem Pengelolaan Sampah Sekolah</p>
+                </div>
+            </div>
+            <div class="flex gap-2 mt-6 overflow-x-auto pb-2 scrollbar-hide">
+                <button onclick="showTab('dashboard')" class="bg-white/20 px-5 py-2 rounded-xl text-sm font-bold whitespace-nowrap">Dashboard</button>
+                <button onclick="showTab('edukasi')" class="bg-white/20 px-5 py-2 rounded-xl text-sm font-bold whitespace-nowrap">Edukasi</button>
+                <button onclick="showTab('siswa')" class="bg-white/20 px-5 py-2 rounded-xl text-sm font-bold whitespace-nowrap">Data Siswa</button>
+                <button onclick="showTab('setoran')" class="bg-white/20 px-5 py-2 rounded-xl text-sm font-bold whitespace-nowrap">Input Setoran</button>
+                <button onclick="showTab('riwayat')" class="bg-white/20 px-5 py-2 rounded-xl text-sm font-bold whitespace-nowrap">Riwayat</button>
+                <button onclick="showTab('ranking')" class="bg-white/20 px-5 py-2 rounded-xl text-sm font-bold whitespace-nowrap">Ranking</button>
+            </div>
+        </nav>
+
+        <main class="max-w-4xl mx-auto px-4">
+            <div id="dashboard" class="tab active">
+                <div class="bg-emerald-800 text-white p-6 rounded-3xl mb-8 shadow-xl">
+                    <h2 class="text-xl font-bold mb-2">Target Lingkungan Sekolah</h2>
+                    <p class="text-sm opacity-80 mb-4">Mari kumpulkan sampah untuk target 500kg lingkungan bersih!</p>
+                    <div class="w-full bg-white/20 h-4 rounded-full overflow-hidden">
+                        <div id="progress-bar" class="bg-white h-full w-[0%] transition-all"></div>
+                    </div>
+                    <p class="text-xs mt-2 text-right font-bold" id="progress-text">0 / 500 Kg</p>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-8">
+                    <div class="bg-white/90 p-6 rounded-3xl shadow-sm border border-emerald-100">
+                        <p class="text-slate-400 text-xs uppercase font-bold">Total Siswa</p>
+                        <h3 id="stat-siswa" class="text-3xl font-black text-emerald-600">0</h3>
+                    </div>
+                    <div class="bg-white/90 p-6 rounded-3xl shadow-sm border border-emerald-100">
+                        <p class="text-slate-400 text-xs uppercase font-bold">Total Setoran</p>
+                        <h3 id="stat-setoran" class="text-3xl font-black text-emerald-600">0</h3>
+                    </div>
+                    <div class="bg-white/90 p-6 rounded-3xl shadow-sm border border-emerald-100 col-span-2 md:col-span-1">
+                        <p class="text-slate-400 text-xs uppercase font-bold">Total Poin</p>
+                        <h3 id="stat-poin" class="text-3xl font-black text-emerald-600">0</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div id="edukasi" class="tab">
+                <h2 class="text-2xl font-black mb-6">Pojok Edukasi Lingkungan</h2>
+                <div class="grid gap-4">
+                    <div class="bg-white p-6 rounded-3xl shadow-sm border-l-8 border-emerald-500">
+                        <h3 class="font-bold text-lg">Sampah Organik</h3>
+                        <p class="text-sm text-slate-600 mt-2">Dapat terurai secara alami, seperti sisa makanan, dedaunan, dan ranting.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-3xl shadow-sm border-l-8 border-amber-600">
+                        <h3 class="font-bold text-lg">Sampah Anorganik</h3>
+                        <p class="text-sm text-slate-600 mt-2">Sulit terurai, seperti plastik, kaca, dan logam. Perlu daur ulang khusus.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="siswa" class="tab">
+                <div class="bg-white/90 p-6 rounded-3xl shadow-sm border mb-6">
+                    <h2 class="text-lg font-bold mb-4">Registrasi Siswa Baru</h2>
+                    <div class="flex gap-2 flex-wrap">
+                        <input type="text" id="nama-siswa" placeholder="Nama Lengkap" class="flex-1 min-w-[200px] p-3 bg-white border rounded-xl">
+                        <input type="text" id="kelas-siswa" placeholder="Kelas" class="p-3 bg-white border rounded-xl w-24">
+                        <button onclick="addSiswa()" class="bg-emerald-600 text-white px-6 rounded-xl font-bold">Tambah</button>
+                    </div>
+                </div>
+                <div id="list-siswa" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+
+            <div id="setoran" class="tab">
+                <div class="bg-white/90 p-8 rounded-3xl shadow-sm border">
+                    <h2 class="text-xl font-bold mb-6">Input Setoran Sampah</h2>
+                    <div class="space-y-4">
+                        <label class="block text-sm font-bold text-slate-400">Pilih Siswa</label>
+                        <select id="select-siswa" class="w-full p-4 bg-white border rounded-2xl"></select>
+                        <label class="block text-sm font-bold text-slate-400">Pilih Kelas</label>
+                        <select id="select-kelas" class="w-full p-4 bg-white border rounded-2xl">
+                            <option value="VII">Kelas VII</option>
+                            <option value="VIII">Kelas VIII</option>
+                            <option value="IX">Kelas IX</option>
+                            <option value="X">Kelas X</option>
+                        </select>
+                        <label class="block text-sm font-bold text-slate-400">Kategori</label>
+                        <select id="select-kategori" onchange="updateJenisSampah()" class="w-full p-4 bg-white border rounded-2xl">
+                            <option value="Organik">Organik</option>
+                            <option value="Anorganik">Anorganik</option>
+                        </select>
+                        <label class="block text-sm font-bold text-slate-400">Jenis Sampah</label>
+                        <select id="select-jenis" class="w-full p-4 bg-white border rounded-2xl"></select>
+                        <label class="block text-sm font-bold text-slate-400">Berat (Kg)</label>
+                        <input type="number" id="berat" placeholder="Contoh: 2.5" class="w-full p-4 bg-white border rounded-2xl">
+                        <label class="block text-sm font-bold text-slate-400">Tanggal Angkat</label>
+                        <input type="date" id="tanggal" class="w-full p-4 bg-white border rounded-2xl">
+                        <button onclick="addSetoran()" class="w-full gradient-bg text-white p-4 rounded-2xl font-black text-lg mt-4">Simpan Setoran</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="riwayat" class="tab">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-bold">Riwayat Setoran</h2>
+                    <div class="flex gap-2">
+                        <button onclick="exportPDF()" class="bg-emerald-600 text-white px-4 py-2 rounded-xl text-sm font-bold">PDF</button>
+                    </div>
+                </div>
+                <div id="list-riwayat" class="space-y-3"></div>
+            </div>
+
+            <div id="ranking" class="tab">
+                <h2 class="text-xl font-bold mb-4">Papan Peringkat</h2>
+                <div id="list-ranking" class="space-y-3"></div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const dataSiswaLengkap = ["Elizabeth Petronella Arwakon", "Delyla Danarty Wulandari Awom", "Mutiara Ayorbaba", "Rode Adelfia Ayello", "Yuyun Masita Rudisman", "Louis Candra Amunauw", "Cristo Antoni Nataniel Burdam", "Mariyane Mambraku", "David Rezakia Mambrasar", "Febrian Alpius Manuk", "Hugo Israel Sanadi", "Audea Tauye Arwakon", "Naindes Alberto Sauyai", "Kondrat Marfel Mambrasar", "Uziel Eddom Mambraku", "Aris Darmawan Dimara", "Carles Kabes", "Markus Fan Dyke Hara", "Febi Katrince Sauyai", "Hengky Mayor", "Lohini Arwakon", "Diktri Florensya Koernelia Umpain", "Mahli Mira Sauyai", "Mariantina Papuani Waropen", "Yucha Fenechya Burdam", "Vibrio Dimara", "Donal Penyel Gaman", "Elkanus Ambafen", "Bram Hendrik Sauyai", "Neta Dlofia Mambrasar", "Marsya Melinda Werinussa", "Atin Cornelia Bonsapia", "Sarinande Amelia Abaire", "Markus Yowel Dimara", "Frans Alexs Werinussa", "Fanita Mince Burdam", "Alvaro Felix Esau Dimara", "Ledrik Mamarodi", "Aksamina Mery Mambrasar", "Gelson Wawiyai", "Niko Mambrasar", "Sonia Dimara", "Mesly Mambrasar", "Marco Geboy Mayor", "Paskalita Kambu", "Jeni Mamarodi"];
+
+        let siswa = JSON.parse(localStorage.getItem('siswa'));
+        if (!siswa) {
+            siswa = dataSiswaLengkap.map((nama, index) => ({id: Date.now() + index, nama: nama, kelas: "-", poin: 0}));
+            localStorage.setItem('siswa', JSON.stringify(siswa));
+        }
+        
+        let setoran = JSON.parse(localStorage.getItem('setoran')) || [];
+        
+        const katalogSampah = {
+            Organik: ["Kulit sayuran", "Daun kering", "Rumput", "Bunga layu", "Ranting kecil", "Sisa tanaman", "Ampas teh", "Ampas kopi", "Kulit telur", "Sekam padi dan jerami", "Sisa nasi", "Sisa sayuran matang", "Sisa buah-buahan", "Kulit pisang", "Kulit jeruk", "Kulit mangga", "Kulit apel", "Kulit semangka", "Tulang ikan", "Tulang ayam", "Sisa roti", "Biji buah-buahan", "Batang sayuran", "Bunga yang gugur", "Serbuk gergaji kayu alami"],
+            Anorganik: ["Botol plastik", "Gelas plastik", "Sedotan plastik", "Kantong plastik", "Bungkus makanan ringan (bungkus snack)", "Bungkus mi instan", "Bungkus permen", "Kemasan sachet (kopi, sampo, deterjen)", "Botol kaca", "Pecahan kaca", "Kaleng minuman", "Kaleng makanan", "Tutup botol plastik", "Wadah styrofoam", "Sendok plastik sekali pakai", "Garpu plastik sekali pakai", "Piring plastik sekali pakai", "Kardus bekas", "Kertas bekas", "Koran bekas", "Majalah bekas", "Buku bekas", "Kotak susu karton", "Gulungan tisu dari karton", "Aluminium foil"]
+        };
+
+        function showTab(id) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            updateUI();
+        }
+
+        function updateJenisSampah() {
+            const kat = document.getElementById('select-kategori').value;
+            const jenisDropdown = document.getElementById('select-jenis');
+            jenisDropdown.innerHTML = katalogSampah[kat].map(item => `<option value="${item}">${item}</option>`).join('');
+        }
+
+        function addSiswa() {
+            let nama = document.getElementById('nama-siswa').value;
+            let kelas = document.getElementById('kelas-siswa').value;
+            if(!nama) return alert("Isi Nama!");
+            siswa.push({id: Date.now(), nama, kelas, poin: 0});
+            localStorage.setItem('siswa', JSON.stringify(siswa));
+            updateUI();
+        }
+
+        function addSetoran() {
+            let sId = document.getElementById('select-siswa').value;
+            let kelasSetor = document.getElementById('select-kelas').value;
+            let kategori = document.getElementById('select-kategori').value;
+            let jNama = document.getElementById('select-jenis').value;
+            let berat = parseFloat(document.getElementById('berat').value);
+            let tglInput = document.getElementById('tanggal').value;
+            if(!berat || !sId || !tglInput) return alert("Lengkapi data setoran!");
+            
+            let poinPerKg = (kategori === 'Organik') ? 3 : 10;
+            let totalPoin = berat * poinPerKg;
+            siswa.find(s => s.id == sId).poin += totalPoin;
+            
+            setoran.push({id: Date.now(), sId, kelasSetor, kategori, jNama, berat, totalPoin, tgl: tglInput});
+            localStorage.setItem('siswa', JSON.stringify(siswa));
+            localStorage.setItem('setoran', JSON.stringify(setoran));
+            showTab('riwayat');
+        }
+
+        function deleteSetoran(id) {
+            const index = setoran.findIndex(s => s.id === id);
+            if (index > -1) {
+                const item = setoran[index];
+                const s = siswa.find(si => si.id == item.sId);
+                if (s) s.poin -= item.totalPoin;
+                setoran.splice(index, 1);
+                localStorage.setItem('siswa', JSON.stringify(siswa));
+                localStorage.setItem('setoran', JSON.stringify(setoran));
+                updateUI();
+            }
+        }
+
+        function exportPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            doc.text("Laporan Setoran Sampah Sekolah", 14, 15);
+            const tableData = setoran.map(s => {
+                let namaS = siswa.find(si => si.id == s.sId)?.nama || "Unknown";
+                return [namaS, s.kelasSetor, s.kategori, s.jNama, s.berat, s.totalPoin, s.tgl];
+            });
+            doc.autoTable({
+                head: [['Nama', 'Kelas', 'Kategori', 'Jenis', 'Berat (Kg)', 'Poin', 'Tanggal']],
+                body: tableData,
+                startY: 25,
+            });
+            doc.save('Laporan_Setoran_Sampah.pdf');
+        }
+
+        function updateUI() {
+            document.getElementById('stat-siswa').innerText = siswa.length;
+            document.getElementById('stat-setoran').innerText = setoran.length;
+            document.getElementById('stat-poin').innerText = siswa.reduce((a, b) => a + b.poin, 0);
+            
+            let totalBerat = setoran.reduce((acc, curr) => acc + parseFloat(curr.berat), 0);
+            document.getElementById('progress-bar').style.width = Math.min((totalBerat / 500) * 100, 100) + '%';
+            document.getElementById('progress-text').innerText = `${totalBerat.toFixed(1)} / 500 Kg`;
+
+            document.getElementById('list-siswa').innerHTML = siswa.map(s => `<div class="bg-white/90 p-4 rounded-2xl shadow-sm flex justify-between items-center"><div><p class="font-bold">${s.nama}</p><p class="text-xs text-slate-500">${s.kelas}</p></div></div>`).join('');
+            document.getElementById('select-siswa').innerHTML = siswa.map(s => `<option value="${s.id}">${s.nama}</option>`).join('');
+            
+            document.getElementById('list-riwayat').innerHTML = setoran.map((s) => {
+                let namaS = siswa.find(si => si.id == s.sId)?.nama || "Unknown";
+                return `<div class="flex justify-between bg-white/90 p-4 rounded-2xl shadow-sm"><div><p class="font-bold">${namaS} <span class="text-xs text-slate-400">(${s.kelasSetor})</span></p><p class="text-xs text-emerald-700 font-semibold">${s.kategori} - ${s.jNama}</p></div><div class="text-right"><p class="font-black text-emerald-600">+${s.totalPoin} Poin</p><button onclick="deleteSetoran(${s.id})" class="text-red-500 font-bold text-xs bg-red-50 px-2 py-1 rounded-lg mt-1">Hapus</button></div></div>`
+            }).join('');
+            
+            let sorted = [...siswa].sort((a,b) => b.poin - a.poin);
+            document.getElementById('list-ranking').innerHTML = sorted.map((s, i) => {
+                let medal = "";
+                if(i === 0) medal = "🥇";
+                else if(i === 1) medal = "🥈";
+                else if(i === 2) medal = "🥉";
+                else medal = `<span class="text-slate-400 font-bold mr-4">${i+1}</span>`;
+                
+                return `<div class="flex justify-between items-center p-5 bg-white/90 rounded-2xl shadow-sm"><div><span class="text-2xl mr-3">${medal}</span><span class="font-bold">${s.nama}</span></div><span class="font-black text-emerald-600 text-lg">${s.poin} Poin</span></div>`;
+            }).join('');
+        }
+        updateJenisSampah();
+        updateUI();
+    </script>
+</body>
+</html>
